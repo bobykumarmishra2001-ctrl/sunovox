@@ -20,7 +20,7 @@ export const TEACHERS = [
     specialty: 'Hindustani Vocals & Bollywood',
     experience: '11 yrs experience',
     rating: 4.9,
-    avatar: '/images/teacher-aarav.jpg',
+    avatar: './images/teacher-aarav.jpg',
     bio: 'Trained in Kirana Gharana with over 400+ students mentored across light classical, playback singing, and stage confidence.',
   },
   {
