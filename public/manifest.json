@@ -1,0 +1,19 @@
+{
+  "name": "SUNOVOX — Music Learning Platform",
+  "short_name": "SUNOVOX",
+  "description": "Premium music coaching platform with Student, Teacher, and Admin dashboards, live Google Meet classes, schedules, and progress tracking.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAF8F4",
+  "theme_color": "#141B2D",
+  "orientation": "portrait-primary",
+  "categories": ["education", "music"],
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
