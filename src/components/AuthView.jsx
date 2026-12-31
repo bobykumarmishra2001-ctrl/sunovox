@@ -4,6 +4,7 @@ import {
   Calendar,
   CheckCircle2,
   GraduationCap,
+  Loader2,
   Music2,
   ShieldCheck,
   Sparkles,
@@ -42,8 +43,23 @@ const ROLE_CARDS = [
 ];
 
 export default function AuthView() {
-  const { loginAs, addDemoRequest, teachers } = useApp();
+  const {
+    loginAs,
+    addDemoRequest,
+    teachers,
+    isSupabaseConfigured,
+    signInWithEmail,
+    signUpWithEmail,
+  } = useApp();
   const [mode, setMode] = useState('login'); // 'login' | 'demo'
+  const [authTab, setAuthTab] = useState('signin'); // 'signin' | 'signup'
+  const [submitting, setSubmitting] = useState(false);
+  const [authForm, setAuthForm] = useState({
+    fullName: '',
+    email: '',
+    password: '',
+    selectedRole: 'student',
+  });
   const [demoSubmitted, setDemoSubmitted] = useState(false);
   const [form, setForm] = useState({
     name: '',
@@ -53,10 +69,24 @@ export default function AuthView() {
     preferredSlot: 'Evening (6 PM – 8 PM)',
   });
 
-  const handleDemoSubmit = (e) => {
+  const handleAuthSubmit = async (e) => {
+    e.preventDefault();
+    setSubmitting(true);
+    try {
+      if (authTab === 'signin') {
+        await signInWithEmail(authForm.email, authForm.password);
+      } else {
+        await signUpWithEmail(authForm);
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleDemoSubmit = async (e) => {
     e.preventDefault();
     if (!form.name.trim() || !form.phone.trim()) return;
-    addDemoRequest(form);
+    await addDemoRequest(form);
     setDemoSubmitted(true);
   };
 
@@ -175,6 +205,105 @@ export default function AuthView() {
           </div>
 
           {mode === 'login' ? (
+            isSupabaseConfigured ? (
+              <div className="card p-6 sm:p-7 space-y-5">
+                <div>
+                  <div className="inline-flex items-center gap-1.5 rounded-full bg-conservatory-50 border border-conservatory-100 px-2.5 py-0.5 text-[11px] font-semibold text-conservatory-700 mb-2">
+                    <span className="h-1.5 w-1.5 rounded-full bg-conservatory-500" />
+                    Supabase Live Connected
+                  </div>
+                  <h2 className="font-display text-2xl font-bold text-ink">
+                    {authTab === 'signin' ? 'Sign in to SUNOVOX' : 'Create your account'}
+                  </h2>
+                  <p className="mt-1 text-sm text-ink-muted">
+                    Use your academy email and password to access your dashboard.
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-2 rounded-xl bg-ivory-100 p-1 border border-ivory-200">
+                  <button
+                    type="button"
+                    onClick={() => setAuthTab('signin')}
+                    className={`rounded-lg py-1.5 text-xs font-semibold transition-all ${
+                      authTab === 'signin' ? 'bg-white text-ink shadow-sm' : 'text-ink-muted'
+                    }`}
+                  >
+                    Sign In
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setAuthTab('signup')}
+                    className={`rounded-lg py-1.5 text-xs font-semibold transition-all ${
+                      authTab === 'signup' ? 'bg-white text-ink shadow-sm' : 'text-ink-muted'
+                    }`}
+                  >
+                    Create Account
+                  </button>
+                </div>
+
+                <form onSubmit={handleAuthSubmit} className="space-y-3.5">
+                  {authTab === 'signup' && (
+                    <>
+                      <div>
+                        <label className="label-text">Full Name *</label>
+                        <input
+                          required
+                          value={authForm.fullName}
+                          onChange={(e) => setAuthForm({ ...authForm, fullName: e.target.value })}
+                          placeholder="e.g. Rohan Verma"
+                          className="input-field"
+                        />
+                      </div>
+                      <div>
+                        <label className="label-text">Role</label>
+                        <select
+                          value={authForm.selectedRole}
+                          onChange={(e) =>
+                            setAuthForm({ ...authForm, selectedRole: e.target.value })
+                          }
+                          className="input-field"
+                        >
+                          <option value="student">Student</option>
+                          <option value="teacher">Teacher</option>
+                          <option value="admin">Admin</option>
+                        </select>
+                      </div>
+                    </>
+                  )}
+                  <div>
+                    <label className="label-text">Email *</label>
+                    <input
+                      type="email"
+                      required
+                      value={authForm.email}
+                      onChange={(e) => setAuthForm({ ...authForm, email: e.target.value })}
+                      placeholder="you@gmail.com"
+                      className="input-field"
+                    />
+                  </div>
+                  <div>
+                    <label className="label-text">Password *</label>
+                    <input
+                      type="password"
+                      required
+                      minLength={6}
+                      value={authForm.password}
+                      onChange={(e) => setAuthForm({ ...authForm, password: e.target.value })}
+                      placeholder="Minimum 6 characters"
+                      className="input-field"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className="btn-primary w-full py-3"
+                  >
+                    {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
+                    {authTab === 'signin' ? 'Sign In' : 'Create Account'}
+                  </button>
+                </form>
+              </div>
+            ) : (
             <div>
               <h2 className="font-display text-2xl sm:text-[26px] font-bold text-ink">
                 Choose a role to explore
@@ -220,9 +349,10 @@ export default function AuthView() {
               <p className="mt-6 text-xs text-ink-subtle">
                 Running in local Demo Mode with persistence. Add your Supabase URL &amp; Anon
                 Key to <code className="rounded bg-ivory-200 px-1.5 py-0.5 text-ink-muted">.env</code>{' '}
-                to connect Supabase Auth &amp; Realtime.
+                (or GitHub Secrets) to enable real Supabase Auth &amp; Realtime.
               </p>
             </div>
+            )
           ) : demoSubmitted ? (
             <div className="card p-7 text-center">
               <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-conservatory-100 text-conservatory-700">

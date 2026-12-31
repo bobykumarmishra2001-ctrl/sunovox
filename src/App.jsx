@@ -46,7 +46,15 @@ const PAGE_TITLES = {
 };
 
 function RouterContent() {
-  const { role, activeTab } = useApp();
+  const { role, activeTab, authLoading } = useApp();
+
+  if (authLoading) {
+    return (
+      <div className="min-h-screen bg-ivory flex items-center justify-center">
+        <div className="text-sm font-semibold text-ink-muted">Loading SUNOVOX...</div>
+      </div>
+    );
+  }
 
   if (!role) return <AuthView />;
 
