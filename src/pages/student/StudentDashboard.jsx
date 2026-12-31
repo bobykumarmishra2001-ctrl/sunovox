@@ -70,7 +70,20 @@ export default function StudentDashboard() {
     showToast,
   } = useApp();
 
-  const student = students.find((s) => s.id === activeStudentId) || students[0];
+  const student = students.find((s) => s.id === activeStudentId) ||
+    students[0] || {
+      id: 'pending',
+      name: 'New Student',
+      course: 'Music Learning',
+      level: 'Beginner',
+      planName: 'Awaiting Enrollment',
+      totalClasses: 0,
+      completedClasses: 0,
+      teacherId: teachers[0]?.id,
+      feeAmount: 0,
+      nextPaymentDate: null,
+      streakDays: 0,
+    };
   const teacher = teachers.find((t) => t.id === student.teacherId) || teachers[0];
 
   const total = student.totalClasses;

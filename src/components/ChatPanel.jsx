@@ -24,7 +24,8 @@ export default function ChatPanel() {
   const { role, students, teachers, activeStudentId, activeTeacherId, messages, sendMessage } =
     useApp();
 
-  const student = students.find((s) => s.id === activeStudentId) || students[0];
+  const student = students.find((s) => s.id === activeStudentId) ||
+    students[0] || { id: 'pending', name: 'Student', teacherId: teachers[0]?.id };
   const teacher = teachers.find((t) => t.id === activeTeacherId) || teachers[0];
 
   // Build threads based on role

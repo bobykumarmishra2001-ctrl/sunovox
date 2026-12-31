@@ -7,7 +7,7 @@ export default function StudentSchedule() {
   const { students, activeStudentId, teachers, classes, batches } = useApp();
   const [filter, setFilter] = useState('upcoming');
 
-  const student = students.find((s) => s.id === activeStudentId) || students[0];
+  const student = students.find((s) => s.id === activeStudentId) || students[0] || { id: '' };
   const studentBatchIds = batches
     .filter((b) => b.studentIds.includes(student.id))
     .map((b) => b.id);

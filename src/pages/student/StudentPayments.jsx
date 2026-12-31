@@ -4,7 +4,8 @@ import { daysUntil, formatDate, formatINR } from '../../data/seedData';
 
 export default function StudentPayments() {
   const { students, activeStudentId, payments, showToast } = useApp();
-  const student = students.find((s) => s.id === activeStudentId) || students[0];
+  const student = students.find((s) => s.id === activeStudentId) ||
+    students[0] || { id: '', planName: 'No active plan', feeAmount: 0, nextPaymentDate: null };
   const myPayments = payments.filter((p) => p.studentId === student.id);
   const dueIn = daysUntil(student.nextPaymentDate);
 

@@ -74,9 +74,13 @@ export default function AppShell({ children, title, subtitle, actions }) {
 
   const userDisplay =
     role === 'student'
-      ? { name: activeStudent.name, sub: activeStudent.course, avatar: null }
+      ? {
+          name: activeStudent?.name || 'New Student',
+          sub: activeStudent?.course || 'Enrollment pending',
+          avatar: null,
+        }
       : role === 'teacher'
-      ? { name: activeTeacher.name, sub: 'Lead Vocal Mentor', avatar: activeTeacher.avatar }
+      ? { name: activeTeacher?.name || 'Teacher', sub: 'Lead Vocal Mentor', avatar: activeTeacher?.avatar }
       : { name: 'Academy Admin', sub: 'SUNOVOX HQ', avatar: null };
 
   const renewalDueCount = students.filter((s) => s.status === 'renewal_due').length;
